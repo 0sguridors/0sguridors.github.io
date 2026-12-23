@@ -1,0 +1,91 @@
+// Roda dentro da tela do PC, antes de tudo: leva os pedidos dela pelo túnel e liga os botões de baixar, compartilhar e copiar ao celular.
+(() => {
+  // Em tablet a tela do robô abre dentro da principal: aí o app está uma moldura acima.
+  let casca = window;
+  while (casca !== casca.parent && !casca.feTunel) casca = casca.parent;
+  const app = casca !== window && casca.feTunel;
+  if (!app) return;
+  window.feNoCelular = () => app.painel();
+  const nat = casca.FEAndroid;
+  // A conexão voltou: refaz o que ficou parado na tela.
+  window.feVoltou = () => { document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); for (const b of document.querySelectorAll('button')) if (b.textContent.trim() === 'Tentar de novo') b.click(); for (const f of document.querySelectorAll('iframe')) try { f.contentWindow.feVoltou?.(); } catch { /* de outro site */ } };
+  const normal = window.fetch.bind(window);
+  const daqui = (u) => { try { const x = new URL(u, location.href); return x.origin === location.origin && x.pathname.startsWith('/api/') ? x.pathname + x.search : null; } catch { return null; } };
+  const semCorpo = (s) => s === 204 || s === 205 || s === 304;
+
+  window.fetch = async (alvo, op) => {
+    const u = daqui(alvo instanceof Request ? alvo.url : alvo);
+    if (!u) return normal(alvo, op);
+    const req = new Request(alvo, op);
+    const sinal = op?.signal || (alvo instanceof Request ? alvo.signal : null);
+    const h = {};
+    for (const n of ['accept', 'content-type']) if (req.headers.get(n)) h[n] = req.headers.get(n);
+    const corpo = req.method === 'GET' || req.method === 'HEAD' ? null : new Uint8Array(await req.arrayBuffer());
+    try {
+      const r = await app.pedir(req.method, u, h, corpo, sinal);
+      return new Response(semCorpo(r.status) ? null : r.corpo, { status: r.status, headers: r.headers });
+    } catch (e) {
+      if (e.name === 'AbortError') throw new DOMException('cancelado', 'AbortError');
+      return new Response(JSON.stringify({ erro: e.message, error: e.message, message: e.message }), { status: 503, headers: { 'content-type': 'application/json; charset=utf-8' } });
+    }
+  };
+
+  // Avisos ao vivo (tips chegando). Volta sozinho quando a conexão volta.
+  const abertos = new Set();
+  // Trocou de página: solta os avisos da página velha, como o navegador faz. Se ela voltar da memória, recarrega.
+  window.addEventListener('pagehide', () => { for (const e of [...abertos]) e.close(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  window.EventSource = class extends EventTarget {
+    static CONNECTING = 0; static OPEN = 1; static CLOSED = 2;
+    constructor(url) { super(); this.url = new URL(url, location.href).href; this.readyState = 0; this.onopen = this.onmessage = this.onerror = null; abertos.add(this); this.abre(); }
+    solta(e) { this.dispatchEvent(e); this[`on${e.type}`]?.(e); }
+    async abre() {
+      if (this.readyState === 2) return;
+      this.corta = new AbortController();
+      const dec = new TextDecoder(); let resto = '';
+      let acabou = false;
+      const fim = () => { if (acabou || this.readyState === 2) return; acabou = true; this.readyState = 0; this.solta(new Event('error')); app.quandoLigar(() => setTimeout(() => this.abre(), 1000)); };
+      try {
+        const r = await app.pedir('GET', daqui(this.url), { accept: 'text/event-stream' }, null, this.corta.signal, { fim, pedaco: (u) => {
+          if (this.readyState === 2) return;
+          resto += dec.decode(u, { stream: true }).replace(/\r/g, '');
+          for (let i; (i = resto.indexOf('\n\n')) >= 0;) {
+            const bloco = resto.slice(0, i); resto = resto.slice(i + 2);
+            let tipo = 'message'; const dados = [];
+            for (const l of bloco.split('\n')) { if (l.startsWith('event:')) tipo = l.slice(6).trim(); else if (l.startsWith('data:')) dados.push(l.slice(5).replace(/^ /, '')); }
+            if (dados.length) this.solta(new MessageEvent(tipo, { data: dados.join('\n') }));
+          }
+        } });
+        if (r.status !== 200) return fim();
+        if (!acabou) { this.readyState = 1; this.solta(new Event('open')); }
+      } catch { fim(); }
+    }
+    close() { this.readyState = 2; abertos.delete(this); this.corta?.abort(); }
+  };
+
+  const em64 = (blob) => new Promise((ok, erro) => { const l = new FileReader(); l.onload = () => ok(String(l.result).split(',')[1] || ''); l.onerror = erro; l.readAsDataURL(blob); });
+
+  // Baixar imagem ou planilha. No Android vai para a pasta Downloads; no iPhone abre o menu de compartilhar, que tem "Salvar".
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  async function baixar(a) {
+    const blob = await (await window.fetch(a.href)).blob();
+    const nome = a.download || 'fasterenough';
+    if (nat) return app.aviso(nat.salvar(nome, blob.type, await em64(blob)) ? 'Salvo na pasta Downloads.' : 'Não consegui salvar o arquivo.');
+    return navigator.share({ files: [new File([blob], nome, { type: blob.type })] });
+  }
+  const cuida = (a) => (nat || iphone) && a.hasAttribute('download') && (a.href.startsWith('blob:') || a.href.startsWith('data:') || daqui(a.href));
+  const clique = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () { if (cuida(this)) baixar(this).catch((e) => { if (e.name !== 'AbortError') app.aviso('Não consegui salvar o arquivo.'); }); else clique.call(this); };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a[href]');
+    if (!a || e.defaultPrevented) return;
+    if (cuida(a)) { e.preventDefault(); a.click(); } else if (nat && /^https?:/.test(a.href) && new URL(a.href).origin !== location.origin) { e.preventDefault(); nat.abrir(a.href); }
+  });
+  if (nat) {
+    window.open = (u) => { if (u) { const x = new URL(u, location.href); if (/^https?:$/.test(x.protocol) && x.origin !== location.origin) nat.abrir(x.href); } return null; };
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: (d) => !!(d?.files?.length ? nat.podeCompartilhar() : d?.text || d?.url) });
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d = {}) => { const f = d.files?.[0]; if (!nat.compartilhar(f?.name || '', f?.type || 'text/plain', f ? await em64(f) : '', [d.text, d.url].filter(Boolean).join(' '))) throw new Error('não deu para compartilhar'); } });
+    const escreve = navigator.clipboard?.writeText?.bind(navigator.clipboard);
+    if (navigator.clipboard) navigator.clipboard.writeText = async (t) => { if (!nat.copiar(String(t))) return escreve(t); };
+  }
+})();

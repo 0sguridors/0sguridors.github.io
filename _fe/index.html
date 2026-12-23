@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FasterEnough">
+<title>FasterEnough</title><meta name="description" content="Veja no celular o FasterEnough do seu PC."><meta property="og:type" content="website"><meta property="og:title" content="FasterEnough"><meta property="og:description" content="Veja no celular o FasterEnough do seu PC."><meta name="twitter:card" content="summary">
+<link rel="icon" href="/_fe/app-192.png">
+<link rel="apple-touch-icon" href="/_fe/app-180.png">
+<link rel="manifest" href="/_fe/manifest.webmanifest">
+<link rel="stylesheet" href="/_fe/app.css">
+</head>
+<body>
+<main id="entrar" hidden>
+  <img src="/_fe/logo.webp" alt="" width="96" height="96">
+  <h1>FasterEnough</h1>
+  <p>Entre para ver o programa do seu PC aqui no celular.</p>
+  <form id="form" novalidate>
+    <label for="id">Seu ID</label>
+    <input id="id" name="id" placeholder="FE-0000-0000" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="16">
+    <label for="codigo">Código</label>
+    <input id="codigo" name="codigo" placeholder="0000-0000" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="12">
+    <p id="erro" role="alert"></p>
+    <button id="ok">Entrar</button>
+  </form>
+  <p class="leve">No PC, abra o FasterEnough e clique em <b>Celular</b> no menu. O ID e o código aparecem lá.</p>
+  <p class="leve" id="instalar" hidden>Antes de entrar, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Abra pelo ícone que aparecer e entre por lá.</p>
+</main>
+<section id="espera" hidden>
+  <img src="/_fe/logo.webp" alt="" width="96" height="96">
+  <p id="espera-t" role="status"></p><p id="espera-d" class="leve"></p>
+  <button id="tentar" hidden>Tentar de novo</button><button id="outro" class="lk" hidden>Entrar com outro ID</button>
+</section>
+<div id="faixa" role="status" hidden></div>
+<iframe id="tela" title="FasterEnough" hidden allow="clipboard-write; web-share"></iframe>
+<dialog id="painel" aria-labelledby="painel-t">
+  <h2 id="painel-t">Este celular</h2>
+  <dl><div><dt>ID</dt><dd id="p-id"></dd></div><div><dt>PC</dt><dd id="p-pc"></dd></div><div><dt>Pode</dt><dd id="p-modo"></dd></div></dl>
+  <p class="leve">Para mudar o que este celular pode fazer, abra Celular no PC.</p>
+  <button id="p-fecha">Fechar</button><button id="p-sair" class="lk ruim">Sair deste celular</button>
+</dialog>
+<script type="module" src="/_fe/app.js"></script>
+<script>
+// Navegador antigo demais para o app: avisa em vez de ficar tela vazia.
+setTimeout(function () { if (window.feTunel) return; var p = document.createElement('p'); p.style.cssText = 'padding:32px 24px'; p.textContent = 'Este celular está com o navegador antigo. Abra a Play Store, atualize o "Android System WebView" e o Chrome, e abra o app de novo.'; document.body.appendChild(p); }, 12000);
+</script>
+</body>
+</html>
