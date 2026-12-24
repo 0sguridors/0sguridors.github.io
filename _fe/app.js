@@ -131,19 +131,19 @@ const avisos = (() => {
   const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
   const igual = (a, b) => a && a.byteLength === b.length && new Uint8Array(a).every((x, i) => x === b[i]);
 
-  // O endereço deste celular no serviço de avisos. Se foi feito para outro PC, faz de novo.
-  async function endereco() {
+  // O endereço deste celular no serviço de avisos. Se foi feito para outro PC, ou se parou de valer, faz outro.
+  async function endereco(outro) {
     const reg = await navigator.serviceWorker.ready, k = bytes(chave);
     let s = await reg.pushManager.getSubscription();
-    if (s && !igual(s.options?.applicationServerKey, k)) { await s.unsubscribe(); s = null; }
+    if (s && (outro || !igual(s.options?.applicationServerKey, k))) { await s.unsubscribe(); s = null; }
     return (s || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k })).toJSON();
   }
-  async function gravar(novo) {
+  async function gravar(novo, outro) {
     const ligar = novo.alerta || novo.resultado;
     if (ligar) {
       // O pedido de permissão tem de vir direto do toque, antes de qualquer espera.
       if (Notification.permission !== 'granted' && await Notification.requestPermission() !== 'granted') throw new Error(Notification.permission === 'denied' ? BLOQUEADO : 'Sem a permissão, os avisos não chegam. Toque de novo e escolha Permitir.');
-      const s = await endereco().catch(() => { throw new Error('Este celular não conseguiu ligar os avisos. Confira a internet e tente de novo.'); });
+      const s = await endereco(outro).catch(() => { throw new Error('Este celular não conseguiu ligar os avisos. Confira a internet e tente de novo.'); });
       await falar('POST', '/api/v1/avisos', { inscricao: { endpoint: s.endpoint, keys: s.keys }, ...novo });
     } else await falar('DELETE', '/api/v1/avisos');
     quero = novo;
@@ -177,7 +177,10 @@ const avisos = (() => {
   }
   if (!comp) {
     for (const n of ['alerta', 'resultado']) $(`av-${n}`).onchange = (e) => { const novo = { ...quero, [n]: e.target.checked }; fazer(() => gravar(novo), novo.alerta || novo.resultado ? 'Pronto. Chega mesmo com o app fechado, com o PC ligado.' : 'Avisos desligados.'); };
-    $('av-teste').onclick = () => fazer(() => falar('POST', '/api/v1/avisos/teste', {}), 'Enviado. Deve aparecer em alguns segundos.');
+    $('av-teste').onclick = () => fazer(async () => {
+      const manda = () => falar('POST', '/api/v1/avisos/teste', {});
+      try { await manda(); } catch (e) { if (e.status !== 410) throw e; await gravar(quero, true); await manda(); }
+    }, 'Enviado. Deve aparecer em alguns segundos.');
     $('cv-sim').onclick = async () => { $('cv-sim').disabled = true; if (await fazer(() => gravar({ alerta: true, resultado: true }), '')) { $('convite').close(); faixa('Avisos ligados', true); } $('cv-sim').disabled = false; };
     $('cv-nao').onclick = () => $('convite').close();
     $('convite').addEventListener('close', () => localStorage.setItem(CONVITE, '1'));
@@ -193,7 +196,7 @@ const avisos = (() => {
         const l = lembrado();
         quero = { alerta: j.alerta, resultado: j.resultado };
         // O sistema troca o endereço de tempos em tempos: cada vez que o app abre, confere e conta ao PC.
-        if (l && (l.alerta || l.resultado) && Notification.permission === 'granted') await gravar(l);
+        if (l && (l.alerta || l.resultado) && Notification.permission === 'granted') await gravar(l, !j.alerta && !j.resultado);
         else if (!localStorage.getItem(CONVITE) && Notification.permission === 'default' && !(iphone && !instalado) && !document.querySelector('dialog[open]')) setTimeout(() => { if (conta && aberta && !document.querySelector('dialog[open]')) { diz(''); $('convite').showModal(); } }, 2500);
       } catch (e) { if ([403, 404].includes(e.status)) velho = true; }
       if ($('painel').open) desenha();
