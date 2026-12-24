@@ -34,8 +34,8 @@ dialog{width:min(400px,calc(100vw - 32px));padding:22px;border:1px solid var(--l
 dialog::backdrop{background:rgb(4 6 14/.65)}
 dl{margin:14px 0}dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--linha)}dt{color:var(--suave)}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
 dialog button{margin-top:16px}dialog button.lk{margin-top:4px}
-#p-avisos{margin:18px 0 16px}h3{margin:0;font-size:16px}#convite .leve{margin-top:8px}#cv-diz:empty,#av-diz:empty{display:none}
-#p-avisos #av-diz{margin-top:10px}#av-diz.ruim,#cv-diz.ruim{color:var(--ruim)}
+#p-avisos{margin:18px 0 16px}h3{margin:0;font-size:16px}#av-diz:empty{display:none}
+#p-avisos #av-diz{margin-top:10px}#av-diz.ruim{color:var(--ruim)}
 label.av{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:12px 0;border-bottom:1px solid var(--linha);cursor:pointer}.av span{min-width:0}.av b{display:block;font-size:15.5px;font-weight:600}.av small{display:block;margin-top:2px;color:var(--suave);font-size:13.5px;line-height:1.4;font-weight:400;text-wrap:pretty}
 .av input{flex:none;-webkit-appearance:none;appearance:none;position:relative;width:52px;height:32px;margin:0;padding:0;border:0;border-radius:16px;background:#46527a;cursor:pointer;transition:background .15s}
 .av input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}

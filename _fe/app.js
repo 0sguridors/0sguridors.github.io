@@ -87,7 +87,7 @@ async function sair(aviso = '') {
   conta = null; tunel = null; aberta = false;
   comp?.usando(false);
   titulo();
-  $('painel').close(); $('convite').close();
+  $('painel').close();
   $('tela').removeAttribute('src');
   await apagarConta();
   for (const k of await caches.keys()) if (k.startsWith('fe-pc-') || k === 'fe-meta') await caches.delete(k);
@@ -117,7 +117,7 @@ window.feTunel = {
 
 /* ---------- avisos do sistema: o PC manda, chegam com o app fechado ---------- */
 const avisos = (() => {
-  const LEMBRA = 'fe-avisos', CONVITE = 'fe-convite-avisos';
+  const LEMBRA = 'fe-avisos';
   const da = !comp && 'PushManager' in window && 'Notification' in window;
   let chave = '', quero = { alerta: false, resultado: false }, pronto = false, velho = false, ocupado = false;
   const lembrado = () => { try { return JSON.parse(localStorage.getItem(LEMBRA)) || null; } catch { return null; } };
@@ -127,7 +127,7 @@ const avisos = (() => {
     if (r.status !== 200) throw Object.assign(new Error(j?.erro || 'O PC não conseguiu ligar os avisos.'), { status: r.status });
     return j;
   };
-  const diz = (t, ruim) => { for (const n of ['av-diz', 'cv-diz']) { $(n).textContent = t; $(n).classList.toggle('ruim', !!ruim); } };
+  const diz = (t, ruim) => { $('av-diz').textContent = t; $('av-diz').classList.toggle('ruim', !!ruim); };
   const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
   const igual = (a, b) => a && a.byteLength === b.length && new Uint8Array(a).every((x, i) => x === b[i]);
 
@@ -181,24 +181,24 @@ const avisos = (() => {
       const manda = () => falar('POST', '/api/v1/avisos/teste', {});
       try { await manda(); } catch (e) { if (e.status !== 410) throw e; await gravar(quero, true); await manda(); }
     }, 'Enviado. Deve aparecer em alguns segundos.');
-    $('cv-sim').onclick = async () => { $('cv-sim').disabled = true; if (await fazer(() => gravar({ alerta: true, resultado: true }), '')) { $('convite').close(); faixa('Avisos ligados', true); } $('cv-sim').disabled = false; };
-    $('cv-nao').onclick = () => $('convite').close();
-    $('convite').addEventListener('close', () => localStorage.setItem(CONVITE, '1'));
   }
   return {
     mostrar() { diz(''); desenha(); },
     async conectou() {
-      if (!da) return;
+      // Uma coisa de cada vez: a conferência não pode desfazer o que a pessoa acabou de escolher.
+      if (!da || ocupado) return;
+      ocupado = true;
+      if ($('painel').open) desenha();
       try {
         const j = await falar('GET', '/api/v1/avisos');
-        if (!j?.chave) { velho = true; return; }
+        if (!j?.chave) throw Object.assign(new Error(), { status: 404 });
         chave = j.chave; velho = false; pronto = true;
         const l = lembrado();
         quero = { alerta: j.alerta, resultado: j.resultado };
         // O sistema troca o endereço de tempos em tempos: cada vez que o app abre, confere e conta ao PC.
         if (l && (l.alerta || l.resultado) && Notification.permission === 'granted') await gravar(l, !j.alerta && !j.resultado);
-        else if (!localStorage.getItem(CONVITE) && Notification.permission === 'default' && !(iphone && !instalado) && !document.querySelector('dialog[open]')) setTimeout(() => { if (conta && aberta && !document.querySelector('dialog[open]')) { diz(''); $('convite').showModal(); } }, 2500);
       } catch (e) { if ([403, 404].includes(e.status)) velho = true; }
+      ocupado = false;
       if ($('painel').open) desenha();
     },
     // Saiu deste celular: não chega mais nada dele.
