@@ -34,6 +34,15 @@ dialog{width:min(400px,calc(100vw - 32px));padding:22px;border:1px solid var(--l
 dialog::backdrop{background:rgb(4 6 14/.65)}
 dl{margin:14px 0}dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--linha)}dt{color:var(--suave)}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
 dialog button{margin-top:16px}dialog button.lk{margin-top:4px}
+#p-avisos{margin:18px 0 16px}h3{margin:0;font-size:16px}#convite .leve{margin-top:8px}#cv-diz:empty,#av-diz:empty{display:none}
+#p-avisos #av-diz{margin-top:10px}#av-diz.ruim,#cv-diz.ruim{color:var(--ruim)}
+label.av{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;padding:12px 0;border-bottom:1px solid var(--linha);cursor:pointer}.av span{min-width:0}.av b{display:block;font-size:15.5px;font-weight:600}.av small{display:block;margin-top:2px;color:var(--suave);font-size:13.5px;line-height:1.4;font-weight:400;text-wrap:pretty}
+.av input{flex:none;-webkit-appearance:none;appearance:none;position:relative;width:52px;height:32px;margin:0;padding:0;border:0;border-radius:16px;background:#46527a;cursor:pointer;transition:background .15s}
+.av input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.av input:checked{background:#1f9d68}.av input:checked::after{transform:translateX(20px)}.av input:disabled{opacity:.6}
+button.claro{min-height:46px;background:rgb(255 255 255/.1);font-size:15.5px}
+#painel{max-height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 40px);overflow-y:auto}
+@media(prefers-reduced-motion:reduce){.av input,.av input::after{transition:none}}
 @media(max-height:560px){#entrar{padding-top:16px}#entrar img{display:none}}
 /* iPhone, pelo ícone da tela de início.
    1. O sistema abre a página mais curta que a tela (falta a altura do relógio) e só estica se ela pedir a altura toda.
@@ -50,3 +59,14 @@ body{padding-top:calc(env(safe-area-inset-top) + min(28px,env(safe-area-inset-to
 .dentro #faixa{position:fixed;z-index:8;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 68px);border-radius:12px;box-shadow:0 8px 24px rgb(0 0 0/.45)}
 }
 }
+
+/* Em outro computador */
+#barra{flex:none;display:flex;align-items:center;justify-content:center;gap:4px 16px;flex-wrap:wrap;padding:4px 16px;background:#1d2f6b;color:var(--letra);font-size:13.5px}
+#barra button{width:auto;min-height:30px;padding:0 12px;border-radius:8px;background:rgb(255 255 255/.14);font-size:13px}#barra button:hover{background:rgb(255 255 255/.24)}
+.comp #entrar{flex:none;margin:auto;padding:28px 24px}
+.comp button.lk:hover{text-decoration:underline}
+#novas[open]{display:flex;flex-direction:column;width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 48px)}
+#n-lista{overflow-y:auto;margin-top:4px}#n-lista h3{margin:16px 0 0;font-size:14px;color:var(--suave)}#n-lista b{display:block;margin-top:12px;font-weight:600}#n-lista p{color:var(--suave);font-size:14.5px}
+.comp button{font-size:15.5px;font-weight:600}.comp #barra button,.comp button.lk{font-size:14px}
+#espera:not([hidden])~#barra{display:none}
+#n-lista{padding-right:10px}

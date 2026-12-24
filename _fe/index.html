@@ -18,7 +18,7 @@
 <main id="entrar" hidden>
   <img src="/_fe/logo.webp" alt="" width="96" height="96">
   <h1>FasterEnough</h1>
-  <p>Entre para ver o programa do seu PC aqui no celular.</p>
+  <p id="entrar-t">Entre para ver o programa do seu PC aqui no celular.</p>
   <form id="form" novalidate>
     <label for="id">Seu ID</label>
     <input id="id" name="id" placeholder="FE-0000-0000" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="16">
@@ -27,22 +27,40 @@
     <p id="erro" role="alert"></p>
     <button id="ok">Entrar</button>
   </form>
-  <p class="leve">No PC, abra o FasterEnough e clique em <b>Celular</b> no menu. O ID e o código aparecem lá.</p>
+  <p class="leve" id="onde">No PC, abra o FasterEnough e clique em <b>Celular e PC</b> no menu. O ID e o código aparecem lá.</p>
   <p class="leve" id="instalar" hidden>Antes de entrar, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Abra pelo ícone que aparecer e entre por lá.</p>
+  <button class="lk voltar" hidden>Voltar para a conta deste computador</button>
 </main>
 <section id="espera" hidden>
   <img src="/_fe/logo.webp" alt="" width="96" height="96">
   <p id="espera-t" role="status"></p><p id="espera-d" class="leve"></p>
-  <button id="tentar" hidden>Tentar de novo</button><button id="outro" class="lk" hidden>Entrar com outro ID</button>
+  <button id="tentar" hidden>Tentar de novo</button><button id="outro" class="lk" hidden>Entrar com outro ID</button><button class="lk voltar" hidden>Voltar para a conta deste computador</button>
 </section>
+<div id="barra" hidden><span>Você está na conta de <b id="barra-t"></b></span><button class="voltar" hidden>Voltar para a conta deste computador</button></div>
 <div id="faixa" role="status" hidden></div>
 <iframe id="tela" title="FasterEnough" hidden allow="clipboard-write; web-share"></iframe>
 <dialog id="painel" aria-labelledby="painel-t">
   <h2 id="painel-t">Este celular</h2>
   <dl><div><dt>ID</dt><dd id="p-id"></dd></div><div><dt>PC</dt><dd id="p-pc"></dd></div><div><dt>Pode</dt><dd id="p-modo"></dd></div></dl>
-  <p class="leve">Para mudar o que este celular pode fazer, abra Celular no PC.</p>
+  <section id="p-avisos" aria-labelledby="av-t" hidden>
+    <h3 id="av-t">Avisos neste celular</h3>
+    <div id="av-opcoes" hidden>
+      <label class="av"><span><b>Green e red na hora</b><small>Assim que o Ao vivo mostra que a aposta bateu ou perdeu.</small></span><input type="checkbox" role="switch" id="av-resultado"></label>
+      <label class="av"><span><b>Quando precisar de você</b><small>Casa sem saldo, login que pede código e aposta sem confirmação.</small></span><input type="checkbox" role="switch" id="av-alerta"></label>
+      <button id="av-teste" class="claro" hidden>Enviar um aviso de teste</button>
+    </div>
+    <p id="av-diz" class="leve" role="status"></p>
+  </section>
+  <p class="leve" id="p-ajuda">Para mudar o que este celular pode fazer, abra Celular e PC no computador.</p>
   <button id="p-fecha">Fechar</button><button id="p-sair" class="lk ruim">Sair deste celular</button>
 </dialog>
+<dialog id="convite" aria-labelledby="cv-t">
+  <h2 id="cv-t">Quer receber avisos aqui?</h2>
+  <p class="leve">Chega na hora, mesmo com o app fechado: green e red das suas apostas, casa sem saldo e login que pede código.</p>
+  <p id="cv-diz" class="leve" role="status"></p>
+  <button id="cv-sim">Ligar avisos</button><button id="cv-nao" class="lk">Agora não</button>
+</dialog>
+<dialog id="novas" aria-labelledby="novas-t"><h2 id="novas-t">O que mudou</h2><div id="n-lista"></div><button id="n-fecha">Entendi</button></dialog>
 <script type="module" src="/_fe/app.js"></script>
 <script>
 // Navegador antigo demais para o app: avisa em vez de ficar tela vazia.

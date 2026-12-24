@@ -100,10 +100,11 @@ dialog,.sf-pcal-modal,[role=dialog]:not(.h-dvh){max-height:calc(100dvh - 2*var(-
   async function baixar(a) {
     const blob = await (await window.fetch(a.href)).blob();
     const nome = a.download || 'fasterenough';
+    if (app.computador) { const u = URL.createObjectURL(blob); clique.call(Object.assign(document.createElement('a'), { href: u, download: nome })); return void setTimeout(() => URL.revokeObjectURL(u), 60000); }
     if (nat) return app.aviso(nat.salvar(nome, blob.type, await em64(blob)) ? 'Salvo na pasta Downloads.' : 'Não consegui salvar o arquivo.');
     return navigator.share({ files: [new File([blob], nome, { type: blob.type })] });
   }
-  const cuida = (a) => (nat || iphone) && a.hasAttribute('download') && (a.href.startsWith('blob:') || a.href.startsWith('data:') || daqui(a.href));
+  const cuida = (a) => a.hasAttribute('download') && (app.computador ? daqui(a.href) : (nat || iphone) && (a.href.startsWith('blob:') || a.href.startsWith('data:') || daqui(a.href)));
   const clique = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () { if (cuida(this)) baixar(this).catch((e) => { if (e.name !== 'AbortError') app.aviso('Não consegui salvar o arquivo.'); }); else clique.call(this); };
   document.addEventListener('click', (e) => {

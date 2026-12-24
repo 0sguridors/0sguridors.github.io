@@ -13,7 +13,7 @@ export async function parear({ cfg, id: idEscrito, codigo: codigoEscrito, nome, 
   try {
     return await new Promise((ok, erro) => {
       let seg, fase = 0;
-      relogio = setTimeout(() => erro(new Error(!canal.no ? 'Sem internet no celular. Confira e tente de novo.' : 'O PC não respondeu. Confira o ID e se o código ainda está aberto na tela do PC.')), espera);
+      relogio = setTimeout(() => erro(new Error(!canal.no ? 'Sem internet. Confira e tente de novo.' : 'O PC não respondeu. Confira o ID e se o código ainda está aberto na tela do PC.')), espera);
       const oi = async () => { for (let i = 0; i < 3 && !fase; i++) { canal.mandar(topico, { t: 'oi', s, pub: b64(meu.pub) }); await dorme(3000); } };
       canal.escutar(topico, async (p) => {
         if (p?.s !== s) return;
@@ -58,7 +58,7 @@ export class Tunel {
     clearInterval(this.pulso); clearTimeout(this.denovo);
     const s = this.sessao;
     this.sessao = null;
-    this.solta('O celular desconectou do PC.');
+    this.solta('A conexão com o PC foi encerrada.');
     if (s) { s.mandar({ t: 'tchau' }); await Promise.race([s.encerrar(), dorme(500)]); }
     if (!this.ativo) this.canal.desligar();
     this.muda(motivo);
