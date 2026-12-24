@@ -72,6 +72,25 @@
     const s = document.createElement('style');
     s.textContent = ':root{--fe-barra:58px!important}#fe-barra{padding-bottom:0!important}';
     document.head.append(s);
+    // Em cima, a tela vai até a borda, por trás do relógio: a folga entra dentro de cada tela e rola junto com ela.
+    const cima = document.createElement('style'), relogio = casca.document.getElementById('topo');
+    document.head.append(cima);
+    const mede = () => {
+      const px = app.topo?.() || 0;
+      cima.textContent = !px ? '' : `@media (max-width:760px){
+:root{--fe-relogio:${px}px;--fe-topo:${px + 22}px}
+html::after{content:"";position:fixed;inset:0 0 auto;height:var(--fe-relogio);z-index:2147483000;pointer-events:none;background:linear-gradient(rgb(0 0 0/.5),transparent)}
+#root>div>.sticky.bg-rail:not(aside),#conteudo>.sticky.bg-rail{position:relative!important;height:calc(56px + var(--fe-topo))!important;padding-top:var(--fe-topo)!important;background:none!important;border-color:transparent!important}
+main>:has(>.sf-compact-toolbar){background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body>header{position:relative!important;padding-top:var(--fe-topo)!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.sf-tg-panel>.sf-tg-header{padding-top:calc(var(--fe-topo) + 4px)!important}
+:is(#fr-tela,#fl-tela){padding-top:calc(var(--fe-topo) + 10px)!important}
+.fixed.inset-0.lg\\:hidden>:is(aside,nav,.bg-rail),[role=dialog].top-0.h-dvh,#fv{padding-top:var(--fe-topo)!important}
+dialog,.sf-pcal-modal,[role=dialog]:not(.h-dvh){max-height:calc(100dvh - 2*var(--fe-relogio) - 16px)!important}
+}`;
+    };
+    mede();
+    if (relogio) new ResizeObserver(mede).observe(relogio);
     const pinta = () => { const b = document.querySelector('#fe-barra'), c = b && getComputedStyle(b).backgroundColor; if (c && !/, 0\)$/.test(c)) app.borda?.(c); };
     let vez = 0; const logo = () => { clearTimeout(vez); vez = setTimeout(pinta, 120); };
     addEventListener('load', logo);

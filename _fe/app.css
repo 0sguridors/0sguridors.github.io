@@ -37,11 +37,16 @@ dialog button{margin-top:16px}dialog button.lk{margin-top:4px}
 @media(max-height:560px){#entrar{padding-top:16px}#entrar img{display:none}}
 /* iPhone, pelo ícone da tela de início.
    1. O sistema abre a página mais curta que a tela (falta a altura do relógio) e só estica se ela pedir a altura toda.
-   2. Ele embaça o topo. A faixa #topo dá a cor da barra do relógio; ela é invisível, mas precisa ter mais de 10px.
-   3. Ícone criado com a versão antiga continua com o relógio por cima da página: ali o conteúdo desce até sair do embaçado. */
+   2. O programa vai até a borda de cima, por trás do relógio. A folga fica dentro das telas dele (ponte.js usa a medida do #topo).
+   3. Ícone sem a etiqueta do relógio transparente não tem essa medida: ali o #topo só dá a cor da barra do relógio. */
 @supports (-webkit-touch-callout:none){
 html{height:min(100vh,calc(100% + env(safe-area-inset-top)))}
 body{padding-top:calc(env(safe-area-inset-top) + min(28px,env(safe-area-inset-top)))}
-#topo{display:block;position:fixed;top:0;left:0;right:0;height:max(12px,calc(env(safe-area-inset-top) + min(28px,env(safe-area-inset-top))));z-index:9;pointer-events:none;background-color:var(--bg);-webkit-background-clip:text;background-clip:text}
+#topo{display:block;position:fixed;top:0;left:0;right:0;min-height:12px;padding-top:env(safe-area-inset-top);z-index:9;pointer-events:none;background-color:var(--bg);-webkit-background-clip:text;background-clip:text}
 .dentro #topo{background-color:var(--borda,var(--bg))}
+.sob #topo{background:none}
+@media(max-width:760px){
+.dentro body{padding-top:0}
+.dentro #faixa{position:fixed;z-index:8;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 68px);border-radius:12px;box-shadow:0 8px 24px rgb(0 0 0/.45)}
+}
 }
