@@ -143,7 +143,7 @@ const avisos = (() => {
     if (ligar) {
       // O pedido de permissão tem de vir direto do toque, antes de qualquer espera.
       if (Notification.permission !== 'granted' && await Notification.requestPermission() !== 'granted') throw new Error(Notification.permission === 'denied' ? BLOQUEADO : 'Sem a permissão, os avisos não chegam. Toque de novo e escolha Permitir.');
-      const s = await endereco(outro).catch(() => { throw new Error('Este celular não conseguiu ligar os avisos. Confira a internet e tente de novo.'); });
+      const s = await Promise.race([endereco(outro), new Promise((_, nao) => setTimeout(nao, 45000))]).catch(() => { throw new Error('Este celular não conseguiu ligar os avisos. Confira a internet e tente de novo.'); });
       await falar('POST', '/api/v1/avisos', { inscricao: { endpoint: s.endpoint, keys: s.keys }, ...novo });
     } else await falar('DELETE', '/api/v1/avisos');
     quero = novo;
@@ -169,7 +169,7 @@ const avisos = (() => {
   }
   async function fazer(fn, certo) {
     if (ocupado) return false;
-    ocupado = true; diz(''); desenha();
+    ocupado = true; diz('Só um instante...'); desenha();
     let foi = false;
     try { await fn(); foi = true; diz(certo); } catch (e) { diz(e.message, true); }
     ocupado = false; desenha();
