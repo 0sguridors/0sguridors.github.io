@@ -1,6 +1,6 @@
 // A tela que aparece no celular é a do próprio PC. Este arquivo pega cada pedido dela e entrega ao app, que busca no PC pelo túnel.
 // O que não muda (desenhos, letras, telas) fica guardado aqui até o programa do PC ser atualizado.
-const CASCA = 'fe-casca-1';
+const CASCA = 'fe-casca-2';
 const DA_CASCA = ['/_fe/', '/_fe/app.js', '/_fe/app.css', '/_fe/ponte.js', '/_fe/cliente.js', '/_fe/tunel.js', '/_fe/servidor.json', '/_fe/logo.webp', '/_fe/app-180.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CASCA).then((c) => c.addAll(DA_CASCA)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('fe-casca-') && k !== CASCA) await caches.delete(k); await self.clients.claim(); })()));

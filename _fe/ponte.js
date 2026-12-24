@@ -67,6 +67,17 @@
 
   // Baixar imagem ou planilha. No Android vai para a pasta Downloads; no iPhone abre o menu de compartilhar, que tem "Salvar".
   const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (iphone) {
+    // A folga de baixo já é dada pela moldura do app. Sem isto ela entra duas vezes.
+    const s = document.createElement('style');
+    s.textContent = ':root{--fe-barra:58px!important}#fe-barra{padding-bottom:0!important}';
+    document.head.append(s);
+    const pinta = () => { const b = document.querySelector('#fe-barra'), c = b && getComputedStyle(b).backgroundColor; if (c && !/, 0\)$/.test(c)) app.borda?.(c); };
+    let vez = 0; const logo = () => { clearTimeout(vez); vez = setTimeout(pinta, 120); };
+    addEventListener('load', logo);
+    new MutationObserver(logo).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+    document.addEventListener('DOMContentLoaded', () => { logo(); new MutationObserver(logo).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class', 'style'] }); new MutationObserver(logo).observe(document.head, { childList: true }); });
+  }
   async function baixar(a) {
     const blob = await (await window.fetch(a.href)).blob();
     const nome = a.download || 'fasterenough';

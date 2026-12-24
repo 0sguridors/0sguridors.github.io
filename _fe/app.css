@@ -1,5 +1,8 @@
 :root{color-scheme:dark;--bg:#0b1020;--painel:#161d33;--linha:#2c3654;--letra:#eef2ff;--suave:#aeb8d6;--azul:#3b6cf6;--ruim:#ff9a94}
 *{box-sizing:border-box}
+#topo{display:none}
+html{background:var(--bg)}
+html.dentro,.dentro body{background:var(--borda,var(--bg))}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--letra);font:16px/1.5 system-ui,-apple-system,Roboto,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden;-webkit-text-size-adjust:100%}
@@ -32,3 +35,13 @@ dialog::backdrop{background:rgb(4 6 14/.65)}
 dl{margin:14px 0}dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--linha)}dt{color:var(--suave)}dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
 dialog button{margin-top:16px}dialog button.lk{margin-top:4px}
 @media(max-height:560px){#entrar{padding-top:16px}#entrar img{display:none}}
+/* iPhone, pelo ícone da tela de início.
+   1. O sistema abre a página mais curta que a tela (falta a altura do relógio) e só estica se ela pedir a altura toda.
+   2. Ele embaça o topo. A faixa #topo dá a cor da barra do relógio; ela é invisível, mas precisa ter mais de 10px.
+   3. Ícone criado com a versão antiga continua com o relógio por cima da página: ali o conteúdo desce até sair do embaçado. */
+@supports (-webkit-touch-callout:none){
+html{height:min(100vh,calc(100% + env(safe-area-inset-top)))}
+body{padding-top:calc(env(safe-area-inset-top) + min(28px,env(safe-area-inset-top)))}
+#topo{display:block;position:fixed;top:0;left:0;right:0;height:max(12px,calc(env(safe-area-inset-top) + min(28px,env(safe-area-inset-top))));z-index:9;pointer-events:none;background-color:var(--bg);-webkit-background-clip:text;background-clip:text}
+.dentro #topo{background-color:var(--borda,var(--bg))}
+}

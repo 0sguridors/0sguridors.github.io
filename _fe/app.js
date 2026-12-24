@@ -16,7 +16,7 @@ const apagarConta = () => guarda('readwrite', (s) => s.delete('eu'));
 
 let conta = null, tunel = null, aberta = false, esperando = [], dormir = null, sumir = null;
 
-function mostrar(qual) { for (const n of ['entrar', 'espera', 'tela']) $(n).hidden = n !== qual; if (qual !== 'tela') $('faixa').hidden = true; }
+function mostrar(qual) { document.documentElement.classList.toggle('dentro', qual === 'tela'); for (const n of ['entrar', 'espera', 'tela']) $(n).hidden = n !== qual; if (qual !== 'tela') $('faixa').hidden = true; }
 function espera(titulo, detalhe = '', botoes = false) { mostrar('espera'); $('espera-t').textContent = titulo; $('espera-d').textContent = detalhe; $('tentar').hidden = $('outro').hidden = !botoes; }
 function faixa(t, bom) { clearTimeout(sumir); $('faixa').textContent = t || ''; $('faixa').className = bom ? 'bom' : ''; $('faixa').hidden = !t; if (bom) sumir = setTimeout(situacao, 3000); }
 
@@ -79,6 +79,8 @@ async function pedir(m, u, h, corpo, sinal, fluxo) {
 }
 
 window.feTunel = {
+  // A tela de dentro conta a cor da barra dela, para as bordas do iPhone (relógio e risquinho de baixo) ficarem iguais.
+  borda: (cor) => document.documentElement.style.setProperty('--borda', cor),
   pedir,
   quandoLigar: (f) => { if (tunel?.estado === 'ligado') f(); else esperando.push(f); },
   aviso: (t) => faixa(t, true),
