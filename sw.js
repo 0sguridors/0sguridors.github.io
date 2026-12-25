@@ -1,6 +1,6 @@
 // A tela que aparece no celular é a do próprio PC. Este arquivo pega cada pedido dela e entrega ao app, que busca no PC pelo túnel.
 // O que não muda (desenhos, letras, telas) fica guardado aqui até o programa do PC ser atualizado.
-const CASCA = 'fe-casca-4';
+const CASCA = 'fe-casca-5';
 const DA_CASCA = ['/_fe/', '/_fe/app.js', '/_fe/app.css', '/_fe/ponte.js', '/_fe/cliente.js', '/_fe/tunel.js', '/_fe/servidor.json', '/_fe/logo.webp', '/_fe/app-180.png'];
 // Na janela do computador os arquivos do app já estão no disco, e o navegador só guarda cópias com endereço https.
 const COMP = location.protocol === 'feconta:', CHAVE = COMP ? 'https://fe.local' : '';

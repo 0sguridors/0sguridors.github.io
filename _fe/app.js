@@ -119,10 +119,11 @@ window.feTunel = {
 const avisos = (() => {
   const LEMBRA = 'fe-avisos';
   const da = !comp && 'PushManager' in window && 'Notification' in window;
-  let chave = '', quero = { alerta: false, resultado: false }, pronto = false, velho = false, ocupado = false;
+  let chave = '', quero = { alerta: false, resultado: false }, pronto = false, velho = false, ocupado = false, temResumo = false;
+  const algum = (q) => !!(q?.alerta || q?.resultado || q?.resumo);
   const lembrado = () => { try { return JSON.parse(localStorage.getItem(LEMBRA)) || null; } catch { return null; } };
   const falar = async (m, u, dados, por = tunel) => {
-    const r = await por.pedir(m, u, { accept: 'application/json', 'content-type': 'application/json' }, dados ? new TextEncoder().encode(JSON.stringify(dados)) : null);
+    const r = await por.pedir(m, u, { accept: 'application/json', ...(dados && { 'content-type': 'application/json' }) }, dados ? new TextEncoder().encode(JSON.stringify(dados)) : null);
     let j = null; try { j = JSON.parse(new TextDecoder().decode(r.corpo)); } catch { /* programa antigo devolve a página */ }
     if (r.status !== 200) throw Object.assign(new Error(j?.erro || 'O PC não conseguiu ligar os avisos.'), { status: r.status });
     return j;
@@ -139,7 +140,7 @@ const avisos = (() => {
     return (s || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k })).toJSON();
   }
   async function gravar(novo, outro) {
-    const ligar = novo.alerta || novo.resultado;
+    const ligar = algum(novo);
     if (ligar) {
       // O pedido de permissão tem de vir direto do toque, antes de qualquer espera.
       if (Notification.permission !== 'granted' && await Notification.requestPermission() !== 'granted') throw new Error(Notification.permission === 'denied' ? BLOQUEADO : 'Sem a permissão, os avisos não chegam. Toque de novo e escolha Permitir.');
@@ -164,8 +165,33 @@ const avisos = (() => {
     $('av-opcoes').hidden = !!f;
     if (f) diz(f);
     $('av-alerta').checked = quero.alerta; $('av-resultado').checked = quero.resultado;
-    $('av-alerta').disabled = $('av-resultado').disabled = $('av-teste').disabled = ocupado;
-    $('av-teste').hidden = !(quero.alerta || quero.resultado);
+    $('av-resumo').checked = !!quero.resumo; $('av-hora').value = String(quero.resumoHora ?? 9);
+    // Programa antigo no PC ainda não faz o resumo.
+    $('av-resumo-linha').hidden = !temResumo; $('av-hora-linha').hidden = !temResumo || !quero.resumo;
+    $('av-alerta').disabled = $('av-resultado').disabled = $('av-resumo').disabled = $('av-hora').disabled = $('av-teste').disabled = ocupado;
+    $('av-teste').hidden = !algum(quero);
+  }
+  /* Vem ligado: quem nunca escolheu recebe um convite de um toque só, porque o sistema exige o toque da pessoa. Quem já desligou não é incomodado. */
+  const VISTO = 'fe-avisos-visto', VEM = { alerta: true, resultado: true };
+  function convidar() {
+    if (comp || $('painel').open || $('convite').open) return;
+    const l = lembrado(), livre = da && !nat && (!iphone || instalado);
+    if (l && !algum(l)) return;
+    if (livre && (velho || !pronto || Notification.permission === 'granted')) return;
+    const pede = livre && Notification.permission === 'default', recado = pede ? 'pede' : falta();
+    if (!pede && localStorage.getItem(VISTO) === recado) return;
+    $('cv-t').textContent = pede ? (l ? 'Os avisos pararam neste celular' : 'Receber os avisos neste celular?') : 'Os avisos não estão chegando aqui';
+    $('cv-d').textContent = pede ? 'Green e red na hora, e quando o robô precisar de você. Toque em Ligar avisos e depois em Permitir. Dá para desligar quando quiser.' : recado;
+    $('cv-sim').hidden = !pede; $('cv-nao').hidden = !pede; $('cv-ok').hidden = pede;
+    $('cv-sim').onclick = async () => {
+      $('cv-sim').disabled = true;
+      const foi = await fazer(() => gravar({ ...quero, ...(l || VEM) }), 'Pronto. Chega mesmo com o app fechado, com o PC ligado.');
+      $('cv-sim').disabled = false;
+      if (foi) { $('convite').close(); faixa('Avisos ligados neste celular.', true); } else $('cv-d').textContent = $('av-diz').textContent;
+    };
+    $('cv-nao').onclick = () => { $('convite').close(); localStorage.setItem(LEMBRA, JSON.stringify({ alerta: false, resultado: false })); fazer(() => gravar({ ...quero, alerta: false, resultado: false, ...(temResumo && { resumo: false }) }), 'Avisos desligados.'); };
+    $('cv-ok').onclick = () => { localStorage.setItem(VISTO, recado); $('convite').close(); };
+    $('convite').showModal();
   }
   async function fazer(fn, certo) {
     if (ocupado) return false;
@@ -176,7 +202,9 @@ const avisos = (() => {
     return foi;
   }
   if (!comp) {
-    for (const n of ['alerta', 'resultado']) $(`av-${n}`).onchange = (e) => { const novo = { ...quero, [n]: e.target.checked }; fazer(() => gravar(novo), novo.alerta || novo.resultado ? 'Pronto. Chega mesmo com o app fechado, com o PC ligado.' : 'Avisos desligados.'); };
+    for (const n of ['alerta', 'resultado', 'resumo']) $(`av-${n}`).onchange = (e) => { const novo = { ...quero, [n]: e.target.checked }; fazer(() => gravar(novo), algum(novo) ? 'Pronto. Chega mesmo com o app fechado, com o PC ligado.' : 'Avisos desligados.'); };
+    $('av-hora').append(...Array.from({ length: 24 }, (_, h) => new Option(`${String(h).padStart(2, '0')}:00`, h)));
+    $('av-hora').onchange = (e) => { const resumoHora = Number(e.target.value); fazer(() => gravar({ ...quero, resumoHora }), `Pronto. Todo dia às ${String(resumoHora).padStart(2, '0')}:00, com o PC ligado.`); };
     $('av-teste').onclick = () => fazer(async () => {
       const manda = () => falar('POST', '/api/v1/avisos/teste', {});
       try { await manda(); } catch (e) { if (e.status !== 410) throw e; await gravar(quero, true); await manda(); }
@@ -186,20 +214,24 @@ const avisos = (() => {
     mostrar() { diz(''); desenha(); },
     async conectou() {
       // Uma coisa de cada vez: a conferência não pode desfazer o que a pessoa acabou de escolher.
-      if (!da || ocupado) return;
+      if (!da) return void convidar();
+      if (ocupado) return;
       ocupado = true;
       if ($('painel').open) desenha();
       try {
         const j = await falar('GET', '/api/v1/avisos');
         if (!j?.chave) throw Object.assign(new Error(), { status: 404 });
         chave = j.chave; velho = false; pronto = true;
-        const l = lembrado();
-        quero = { alerta: j.alerta, resultado: j.resultado };
+        // Já deu a permissão e nunca escolheu: vem ligado.
+        const l = lembrado() || (!nat && Notification.permission === 'granted' ? { alerta: true, resultado: true } : null);
+        temResumo = typeof j.resumo === 'boolean';
+        quero = { alerta: j.alerta, resultado: j.resultado, ...(temResumo && { resumo: j.resumo, resumoHora: j.resumoHora }) };
         // O sistema troca o endereço de tempos em tempos: cada vez que o app abre, confere e conta ao PC.
-        if (l && (l.alerta || l.resultado) && Notification.permission === 'granted') await gravar(l, !j.alerta && !j.resultado);
+        if (algum(l) && Notification.permission === 'granted') await gravar(l, !algum(j));
       } catch (e) { if ([403, 404].includes(e.status)) velho = true; }
       ocupado = false;
       if ($('painel').open) desenha();
+      convidar();
     },
     // Saiu deste celular: não chega mais nada dele.
     async esquecer(por) {

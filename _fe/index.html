@@ -39,6 +39,11 @@
 <div id="barra" hidden><span>Você está na conta de <b id="barra-t"></b></span><button class="voltar" hidden>Voltar para a conta deste computador</button></div>
 <div id="faixa" role="status" hidden></div>
 <iframe id="tela" title="FasterEnough" hidden allow="clipboard-write; web-share"></iframe>
+<dialog id="convite" aria-labelledby="cv-t">
+  <h2 id="cv-t"></h2>
+  <p id="cv-d" class="leve" role="status"></p>
+  <button id="cv-sim">Ligar avisos</button><button id="cv-nao" class="lk">Não quero</button><button id="cv-ok" hidden>Entendi</button>
+</dialog>
 <dialog id="painel" aria-labelledby="painel-t">
   <h2 id="painel-t">Este celular</h2>
   <dl><div><dt>ID</dt><dd id="p-id"></dd></div><div><dt>PC</dt><dd id="p-pc"></dd></div><div><dt>Pode</dt><dd id="p-modo"></dd></div></dl>
@@ -47,6 +52,8 @@
     <div id="av-opcoes" hidden>
       <label class="av"><span><b>Green e red na hora</b><small>Assim que o Ao vivo mostra que a aposta bateu ou perdeu.</small></span><input type="checkbox" role="switch" id="av-resultado"></label>
       <label class="av"><span><b>Quando precisar de você</b><small>Casa sem saldo, login que pede código e aposta sem confirmação.</small></span><input type="checkbox" role="switch" id="av-alerta"></label>
+      <label class="av" id="av-resumo-linha" hidden><span><b>Resumo do dia</b><small>Tips que chegaram, quantas entraram, lucro e saldo de cada casa.</small></span><input type="checkbox" role="switch" id="av-resumo"></label>
+      <label class="av" id="av-hora-linha" hidden><span><small>Hora do resumo. Até 11:00 ele conta o dia anterior.</small></span><select id="av-hora"></select></label>
       <button id="av-teste" class="claro" hidden>Enviar um aviso de teste</button>
     </div>
     <p id="av-diz" class="leve" role="status"></p>
